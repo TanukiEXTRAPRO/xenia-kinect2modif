@@ -85,6 +85,9 @@ class KinectCamera {
   // nui_kinect2_convert.h). Takes effect on the next frame.
   void SetView(int pan, double zoom);
 
+  // Kinect 1 tilt motor, in degrees (-27 to 27). Returns false if it failed.
+  bool SetTilt(int degrees);
+
   Status GetStatus();
 
  private:
@@ -145,6 +148,7 @@ inline bool KinectCamera::Restart(const std::string&) { return false; }
 inline bool KinectCamera::Read(uint16_t*, uint8_t*, uint32_t*) { return false; }
 inline void KinectCamera::Stop() {}
 inline void KinectCamera::SetView(int, double) {}
+inline bool KinectCamera::SetTilt(int) { return false; }
 inline KinectCamera::Status KinectCamera::GetStatus() {
   Status status;
   status.message = "Kinect sensors are supported on Windows only.";

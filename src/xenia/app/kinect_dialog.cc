@@ -577,6 +577,19 @@ void KinectDialog::DrawPosition() {
 
 void KinectDialog::DrawView() {
   const auto status = KinectCamera::Get()->GetStatus();
+  if (status.kind == KinectSensorKind::kKinect1) {
+    ImGui::Separator();
+    ImGui::SetNextItemWidth(260.0f);
+    ImGui::SliderInt("Motor tilt", &tilt_, -27, 27, "%d deg");
+    // Move only on release, to spare the motor.
+    if (ImGui::IsItemDeactivatedAfterEdit()) {
+      tilt_failed_ = !KinectCamera::Get()->SetTilt(tilt_);
+    }
+    if (tilt_failed_) {
+      ImGui::TextUnformatted("The motor did not answer.");
+    }
+    return;
+  }
   if (status.kind != KinectSensorKind::kKinect2) {
     return;
   }

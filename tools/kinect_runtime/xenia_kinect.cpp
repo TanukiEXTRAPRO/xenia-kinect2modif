@@ -65,6 +65,7 @@ class Sensor {
  public:
   virtual ~Sensor() = default;
   virtual int Read(uint8_t* rgb, uint16_t* depth, int timeout_ms) = 0;
+  virtual int SetTilt(int) { return XK_ERROR_INVALID; }
   int width = 0;
   int height = 0;
 };
@@ -74,6 +75,13 @@ class Sensor {
 class Kinect1Sensor final : public Sensor {
  public:
   ~Kinect1Sensor() override { Close(); }
+
+  int SetTilt(int degrees) override {
+    const int angle = degrees < -27 ? -27 : degrees > 27 ? 27 : degrees;
+    return device_ && freenect_set_tilt_degs(device_, angle) >= 0
+               ? XK_OK
+               : XK_ERROR_INVALID;
+  }
 
   int Open() {
     width = 640;
@@ -517,6 +525,14 @@ XK_API int xk_read(uint8_t* rgb, uint16_t* depth, int timeout_ms) {
     return XK_ERROR_NOT_OPEN;
   }
   return g_sensor->Read(rgb, depth, timeout_ms);
+}
+
+XK_API int xk_set_tilt(int degrees) {
+  std::lock_guard<std::mutex> lock(g_mutex);
+  if (!g_sensor) {
+    return XK_ERROR_NOT_OPEN;
+  }
+  return g_sensor->SetTilt(degrees);
 }
 
 XK_API void xk_close(void) {

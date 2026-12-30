@@ -71,6 +71,7 @@ using OpenFn = int (*)(int sensor);
 using FrameSizeFn = int (*)(int* width, int* height);
 using ReadFn = int (*)(uint8_t* rgb, uint16_t* depth, int timeout_ms);
 using CloseFn = void (*)();
+using SetTiltFn = int (*)(int degrees);
 
 void RuntimeLog(int level, const char* message) {
   std::string text(message ? message : "");
@@ -111,6 +112,7 @@ struct KinectCamera::Impl {
   FrameSizeFn frame_size = nullptr;
   ReadFn read = nullptr;
   CloseFn close = nullptr;
+  SetTiltFn set_tilt = nullptr;
 
   std::mutex start_mutex;
   bool started = false;
@@ -161,6 +163,8 @@ struct KinectCamera::Impl {
         reinterpret_cast<FrameSizeFn>(GetProcAddress(module, "xk_frame_size"));
     read = reinterpret_cast<ReadFn>(GetProcAddress(module, "xk_read"));
     close = reinterpret_cast<CloseFn>(GetProcAddress(module, "xk_close"));
+    set_tilt =
+        reinterpret_cast<SetTiltFn>(GetProcAddress(module, "xk_set_tilt"));
     if (!api_version || !set_log || !open || !frame_size || !read || !close ||
         api_version() != kRuntimeApiVersion) {
       XELOGE("Kinect: {} is not a compatible runtime", xe::path_to_utf8(path));
@@ -430,6 +434,13 @@ void KinectCamera::Stop() {
   }
   XELOGI("Kinect: sensor released");
   xe::FlushLog();
+}
+
+bool KinectCamera::SetTilt(int degrees) {
+  if (!impl_ || !impl_->streaming || !impl_->set_tilt) {
+    return false;
+  }
+  return impl_->set_tilt(degrees) == kRuntimeOk;
 }
 
 void KinectCamera::SetView(int pan, double zoom) {

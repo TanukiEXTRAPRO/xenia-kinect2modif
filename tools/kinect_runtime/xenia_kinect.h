@@ -67,6 +67,10 @@ XK_API int xk_frame_size(int* width, int* height);
 // Frames are not mirrored.
 XK_API int xk_read(uint8_t* rgb, uint16_t* depth, int timeout_ms);
 
+// Tilts the Kinect for Xbox 360 (degrees, -27 down to 27 up). Returns
+// XK_ERROR_INVALID if the sensor has no motor or it does not answer.
+XK_API int xk_set_tilt(int degrees);
+
 // Stops streaming, turns the light off and releases the sensor.
 XK_API void xk_close(void);
 

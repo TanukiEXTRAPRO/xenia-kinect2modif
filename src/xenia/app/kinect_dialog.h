@@ -75,6 +75,8 @@ class KinectDialog final : public ui::ImGuiDialog {
 
   int pan_ = 0;
   float zoom_ = 1.3f;
+  int tilt_ = 0;
+  bool tilt_failed_ = false;
 
   std::vector<std::string> microphones_;
 
